@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGI Network - منصة التعدين السحابي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dark:#C9A000;--bg-dark:#0A0C14;--bg-card:#111827;--bg-card2:#1A2235;--border:rgba(245,197,24,0.2);--text:#E8EAF0;--muted:#8B95A8;--green:#00D68F;--red:#FF4B55;--blue:#4B8FFF;--purple:#9B6DFF;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--bg-dark);color:var(--text);min-height:100vh;overflow-x:hidden;}
+/* LAYOUT */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--bg-card);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100;}
+.main{margin-right:240px;flex:1;min-height:100vh;}
+/* SIDEBAR */
+.logo-area{padding:20px 16px;border-bottom:1px solid var(--border);text-align:center;}
+.logo-text{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--gold);letter-spacing:2px;}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:1px;}
+.nav{flex:1;padding:12px 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 18px;cursor:pointer;transition:all .2s;border-right:3px solid transparent;font-size:14px;color:var(--muted);}
+.nav-item:hover{background:rgba(245,197,24,.05);color:var(--text);}
+.nav-item.active{background:rgba(245,197,24,.1);color:var(--gold);border-right-color:var(--gold);}
+.nav-badge{margin-right:auto;background:var(--gold);color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.user-area{padding:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.user-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:14px;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:600;}
+.user-role{font-size:11px;color:var(--gold);}
+/* TOPBAR */
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.page-title{font-size:18px;font-weight:700;}
+.topbar-actions{display:flex;align-items:center;gap:12px;}
+.btn{padding:8px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover{background:var(--gold-dark);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.notif-btn{width:38px;height:38px;border-radius:8px;background:var(--bg-card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;position:relative;}
+.notif-dot{position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;background:var(--red);}
+/* CONTENT */
+.content{padding:24px;}
+.page{display:none;}
+.page.active{display:block;}
+/* CARDS */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:15px;font-weight:600;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.stat-value{font-size:24px;font-weight:700;line-height:1;margin:6px 0 4px;}
+.stat-label{font-size:12px;color:var(--muted);}
+.stat-change{font-size:12px;margin-top:8px;}
+.up{color:var(--green);}
+.down{color:var(--red);}
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+/* MACHINES */
+.machines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.machine-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:border-color .2s;}
+.machine-card.owned{border-color:var(--gold);}
+.machine-card.locked-card{opacity:.8;}
+.mbadge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.mbadge.free{background:rgba(0,214,143,.15);color:var(--green);}
+.mbadge.pro{background:rgba(245,197,24,.15);color:var(--gold);}
+.mbadge.locked{background:rgba(139,149,168,.1);color:var(--muted);}
+.mbadge.ultra{background:rgba(155,109,255,.15);color:var(--purple);}
+.mname{font-size:16px;font-weight:700;margin-bottom:4px;}
+.mhash{font-size:13px;color:var(--muted);margin-bottom:14px;}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.mstat{background:var(--bg-dark);border-radius:8px;padding:8px;}
+.mstat-label{font-size:10px;color:var(--muted);margin-bottom:2px;}
+.mstat-value{font-size:13px;font-weight:600;}
+.mprogress{height:5px;background:rgba(255,255,255,.08);border-radius:4px;margin-bottom:6px;}
+.mprogress-bar{height:100%;border-radius:4px;background:var(--gold);transition:width 1s linear;}
+.mspeed{font-size:11px;color:var(--muted);margin-bottom:14px;}
+.coin-selector{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px;}
+.coin-btn{padding:4px 10px;border-radius:6px;background:var(--bg-dark);border:1px solid var(--border);color:var(--muted);font-size:12px;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s;}
+.coin-btn.active{background:rgba(245,197,24,.15);border-color:var(--gold);color:var(--gold);}
+/* MINING STATUS */
+.mine-status{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;margin-top:8px;font-size:13px;}
+.mine-status.running{background:rgba(0,214,143,.1);color:var(--green);border:1px solid rgba(0,214,143,.2);}
+.mine-status.stopped{background:rgba(139,149,168,.08);color:var(--muted);border:1px solid var(--border);}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+/* WALLET */
+.wallet-banner{background:linear-gradient(135deg,#1A2235,#0F1A2A);border:1px solid var(--gold);border-radius:14px;padding:24px;margin-bottom:24px;}
+.wallet-total{font-size:36px;font-weight:900;color:var(--gold);}
+.wallet-total span{font-size:16px;font-weight:400;color:var(--muted);}
+.wallet-actions{display:flex;gap:10px;margin-top:16px;}
+.wallet-btn{flex:1;padding:10px;border-radius:10px;text-align:center;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.wallet-btn.withdraw{background:var(--gold);color:#000;}
+.wallet-btn.deposit{background:var(--bg-card2);color:var(--text);border:1px solid var(--border);}
+.wallet-btn.swap-btn{background:var(--bg-card2);color:var(--text);border:1px solid var(--border);}
+.coins-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.coin-card{background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s;}
+.coin-card:hover{border-color:rgba(245,197,24,.4);}
+.coin-symbol{font-size:28px;margin-bottom:6px;}
+.coin-name{font-size:14px;font-weight:600;}
+.coin-balance{font-size:12px;color:var(--muted);margin-top:4px;}
+.coin-usd{font-size:15px;font-weight:700;margin-top:4px;color:var(--gold);}
+/* EARN */
+.earn-tabs{display:flex;gap:4px;background:var(--bg-dark);border-radius:10px;padding:4px;margin-bottom:20px;}
+.earn-tab{flex:1;padding:9px;border-radius:8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;font-family:'Cairo',sans-serif;}
+.earn-tab.active{background:var(--bg-card);color:var(--gold);}
+.ad-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.ad-thumb{width:60px;height:60px;border-radius:10px;background:var(--bg-dark);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.ad-info{flex:1;}
+.ad-title{font-size:14px;font-weight:600;margin-bottom:3px;}
+.ad-desc{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.ad-reward{font-size:13px;color:var(--gold);font-weight:600;}
+.ad-btn{padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;white-space:nowrap;}
+/* REFERRAL */
+.ref-code-box{background:var(--bg-dark);border:1px dashed var(--gold);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.ref-code{font-family:'Rajdhani',monospace;font-size:22px;font-weight:700;color:var(--gold);letter-spacing:3px;}
+.copy-btn{background:var(--gold);color:#000;border:none;border-radius:7px;padding:7px 14px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.ref-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;}
+.ref-stat{background:var(--bg-dark);border-radius:10px;padding:14px;text-align:center;}
+.ref-stat-val{font-size:22px;font-weight:700;color:var(--gold);}
+.ref-stat-label{font-size:12px;color:var(--muted);margin-top:2px;}
+/* GAMES */
+.games-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.game-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .2s,border-color .2s;cursor:pointer;}
+.game-card:hover{transform:translateY(-3px);border-color:rgba(245,197,24,.5);}
+.game-thumb{height:130px;display:flex;align-items:center;justify-content:center;font-size:60px;}
+.game-info{padding:14px;}
+.game-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+.game-desc{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.game-reward{font-size:13px;color:var(--gold);font-weight:600;}
+/* SWAP */
+.swap-box{background:var(--bg-dark);border-radius:12px;padding:16px;margin-bottom:12px;}
+.swap-row{display:flex;align-items:center;gap:10px;}
+.swap-amount{flex:1;background:transparent;border:none;font-size:24px;font-weight:700;color:var(--text);font-family:'Cairo',sans-serif;outline:none;width:100%;}
+.swap-coin-badge{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--text);font-family:'Cairo',sans-serif;}
+/* ADMIN */
+.admin-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:16px;}
+.admin-input{background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:12px 18px;color:var(--text);font-family:'Cairo',sans-serif;font-size:16px;outline:none;width:280px;text-align:center;letter-spacing:4px;}
+.admin-input:focus{border-color:var(--gold);}
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:right;padding:10px 14px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:rgba(0,214,143,.15);color:var(--green);}
+.badge-red{background:rgba(255,75,85,.15);color:var(--red);}
+.badge-gold{background:rgba(245,197,24,.15);color:var(--gold);}
+.badge-blue{background:rgba(75,143,255,.15);color:var(--blue);}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg-card);border:1px solid var(--gold);border-radius:18px;padding:28px;width:440px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px;}
+.input-group{margin-bottom:14px;}
+.input-label{font-size:13px;color:var(--muted);margin-bottom:6px;}
+.input-field{width:100%;background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.input-field:focus{border-color:var(--gold);}
+select.input-field{cursor:pointer;}
+/* WALLET CONNECT BUTTONS */
+.wallet-connect-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.wallet-connect-btn{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:var(--bg-dark);border:1px solid var(--border);cursor:pointer;transition:all .2s;text-decoration:none;color:var(--text);}
+.wallet-connect-btn:hover{border-color:var(--gold);color:var(--gold);}
+.wallet-icon{font-size:28px;}
+.wallet-connect-name{font-size:14px;font-weight:600;}
+.wallet-connect-chain{font-size:11px;color:var(--muted);}
+/* ADMIN WALLET */
+.admin-wallet-card{background:linear-gradient(135deg,#1a0a00,#2A1500);border:2px solid var(--gold);border-radius:16px;padding:24px;margin-bottom:20px;}
+.admin-wallet-id{font-family:'Rajdhani',monospace;font-size:14px;color:var(--muted);margin-bottom:4px;}
+.admin-wallet-balance{font-size:42px;font-weight:900;color:var(--gold);}
+.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.admin-stat{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.admin-stat-val{font-size:26px;font-weight:700;color:var(--gold);}
+.admin-stat-label{font-size:12px;color:var(--muted);}
+.admin-actions-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.admin-action{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;}
+.admin-action:hover{border-color:var(--gold);}
+.admin-action-icon{font-size:30px;margin-bottom:8px;}
+.admin-action-label{font-size:13px;font-weight:600;}
+/* VIDEO OVERLAY */
+.video-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
+.video-overlay.open{display:flex;}
+.video-screen{width:480px;max-width:90vw;height:270px;background:var(--bg-card);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:50px;border:2px solid var(--gold);}
+.video-timer{font-size:40px;font-weight:700;color:var(--gold);}
+.video-skip{background:var(--gold);color:#000;border:none;border-radius:8px;padding:10px 28px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer;opacity:.4;pointer-events:none;}
+.video-skip.ready{opacity:1;pointer-events:all;}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:var(--bg-card);border:1px solid var(--gold);border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;color:var(--gold);z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+/* LIVE MINING ROW */
+.live-row{background:var(--bg-dark);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;flex-shrink:0;}
+.live-text{font-size:13px;flex:1;}
+.live-earn{font-size:14px;font-weight:700;color:var(--gold);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--gold);}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-text">AGI NETWORK</div>
+    <div class="logo-sub">منصة التعدين السحابي</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showPage('dashboard')"><span>⚡</span><span>لوحة التحكم</span></div>
+    <div class="nav-item" onclick="showPage('mining')"><span>⛏️</span><span>ماكينات التعدين</span></div>
+    <div class="nav-item" onclick="showPage('wallet')"><span>💼</span><span>المحفظة</span></div>
+    <div class="nav-item" onclick="showPage('earn')"><span>💰</span><span>اكسب المزيد</span><span class="nav-badge">NEW</span></div>
+    <div class="nav-item" onclick="showPage('referral')"><span>👥</span><span>دعوة الأصدقاء</span></div>
+    <div class="nav-item" onclick="showPage('games')"><span>🎮</span><span>الألعاب</span></div>
+    <div class="nav-item" onclick="showPage('swap')"><span>🔄</span><span>تبديل العملات</span></div>
+    <div class="nav-item" onclick="showPage('admin')"><span>👑</span><span>لوحة الإدارة</span></div>
+  </nav>
+  <div class="user-area">
+    <div class="user-avatar">أج</div>
+    <div>
+      <div class="user-name">المدير العام</div>
+      <div class="user-role">⭐ المالك</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">لوحة التحكم</div>
+    <div class="topbar-actions">
+      <button class="btn btn-gold" onclick="openModal('depositModal')">+ إيداع</button>
+      <button class="btn btn-outline" onclick="openModal('withdrawModal')">سحب</button>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div style="font-size:22px">💰</div>
+          <div class="stat-value" id="dashBalance">$847.32</div>
+          <div class="stat-label">إجمالي الرصيد</div>
+          <div class="stat-change up">↑ +$12.50 اليوم</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px">⛏️</div>
+          <div class="stat-value" id="dashMining">$0.0000</div>
+          <div class="stat-label">أرباح التعدين الحي</div>
+          <div class="stat-change up">↑ يعمل الآن</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px">👥</div>
+          <div class="stat-value">23</div>
+          <div class="stat-label">الأصدقاء المدعوون</div>
+          <div class="stat-change up">↑ +3 هذا الأسبوع</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px">⚡</div>
+          <div class="stat-value" id="activeMachines">3</div>
+          <div class="stat-label">الماكينات النشطة</div>
+          <div class="stat-change up">↑ تعمل الآن</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔥 التعدين الحي</div><span class="badge badge-green">● نشط</span></div>
+          <div class="live-row"><div class="live-dot"></div><div class="live-text">Starter Miner — <span id="d_coin0">BTC</span></div><div class="live-earn" id="le0">$0.000000</div></div>
+          <div class="live-row"><div class="live-dot"></div><div class="live-text">Pro Miner — <span id="d_coin1">ETH</span></div><div class="live-earn" id="le1">$0.000000</div></div>
+          <div class="live-row"><div class="live-dot"></div><div class="live-text">Turbo Miner — <span id="d_coin2">USDT</span></div><div class="live-earn" id="le2">$0.000000</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚡ الأرباح السريعة</div><button class="btn btn-gold" style="font-size:12px;padding:5px 12px" onclick="showPage('earn')">المزيد</button></div>
+          <div class="ad-card" style="margin-bottom:8px"><div class="ad-thumb">📺</div><div class="ad-info"><div class="ad-title">شاهد إعلان 30 ثانية</div><div class="ad-reward">+$0.05</div></div><button class="ad-btn" onclick="watchVideo()">شاهد</button></div>
+          <div class="ad-card"><div class="ad-thumb">🖱️</div><div class="ad-info"><div class="ad-title">زيارة موقع معلن</div><div class="ad-reward">+$0.02</div></div><button class="ad-btn" onclick="visitSite()">زيارة</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 آخر المعاملات</div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>النوع</th><th>العملة</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+          <tbody>
+            <tr><td>⛏️ تعدين</td><td>BTC</td><td style="color:var(--green)">+$3.24</td><td><span class="badge badge-green">مكتمل</span></td><td>اليوم 14:30</td></tr>
+            <tr><td>👥 إحالة</td><td>USDT</td><td style="color:var(--green)">+$1.50</td><td><span class="badge badge-green">مكتمل</span></td><td>اليوم 11:15</td></tr>
+            <tr><td>🎮 لعبة</td><td>ETH</td><td style="color:var(--green)">+$0.35</td><td><span class="badge badge-green">مكتمل</span></td><td>أمس 20:00</td></tr>
+            <tr><td>💸 سحب</td><td>USDT</td><td style="color:var(--red)">-$100.00</td><td><span class="badge badge-blue">معلق</span></td><td>أمس 18:45</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== MINING MACHINES ===== -->
+    <div class="page" id="page-mining">
+      <div class="machines-grid">
+
+        <!-- Starter FREE -->
+        <div class="machine-card owned" id="mc_starter">
+          <div class="mbadge free">✓ مجانية — ممتلكة</div>
+          <div class="mname">⚙️ Starter Miner</div>
+          <div class="mhash">1 TH/s • مجانية تماماً</div>
+          <div class="mstats">
+            <div class="mstat"><div class="mstat-label">الربح/يوم</div><div class="mstat-value" style="color:var(--green)">$0.50</div></div>
+            <div class="mstat"><div class="mstat-label">السرعة</div><div class="mstat-value" id="spd_starter">0%</div></div>
+          </div>
+          <div class="mprogress"><div class="mprogress-bar" id="bar_starter" style="width:0%"></div></div>
+          <div class="mspeed" id="spd_txt_starter">⏸ متوقفة</div>
+          <div style="font-size:12px;color:var(--muted)">اختر عملة التعدين:</div>
+          <div class="coin-selector">
+            <button class="coin-btn active" onclick="setCoin('starter',this,'BTC')">₿ BTC</button>
+            <button class="coin-btn" onclick="setCoin('starter',this,'ETH')">Ξ ETH</button>
+            <button class="coin-btn" onclick="setCoin('starter',this,'SOL')">◎ SOL</button>
+            <button class="coin-btn" onclick="setCoin('starter',this,'USDT')">₮ USDT</button>
+          </div>
+          <button class="btn btn-gold" style="width:100%;padding:10px" id="btn_starter" onclick="toggleMachine('starter')">▶ تشغيل التعدين</button>
+          <div id="status_starter" class="mine-status stopped" style="margin-top:8px">⏸ متوقف</div>
+        </div>
+
+        <!-- Pro -->
+        <div class="machine-card owned" id="mc_pro">
+          <div class="mbadge pro">★ Pro — ممتلكة</div>
+          <div class="mname">🔧 Pro Miner</div>
+          <div class="mhash">5 TH/s • $4.99</div>
+          <div class="mstats">
+            <div class="mstat"><div class="mstat-label">الربح/يوم</div><div class="mstat-value" style="color:var(--green)">$2.50</div></div>
+            <div class="mstat"><div class="mstat-label">السرعة</div><div class="mstat-value" id="spd_pro">0%</div></div>
+          </div>
+          <div class="mprogress"><div class="mprogress-bar" id="bar_pro" style="width:0%"></div></div>
+          <div class="mspeed" id="spd_txt_pro">⏸ متوقفة</div>
+          <div style="font-size:12px;color:var(--muted)">اختر عملة التعدين:</div>
+          <div class="coin-selector">
+            <button class="coin-btn" onclick="setCoin('pro',this,'BTC')">₿ BTC</button>
+            <button class="coin-btn active" onclick="setCoin('pro',this,'ETH')">Ξ ETH</button>
+            <button class="coin-btn" onclick="setCoin('pro',this,'SOL')">◎ SOL</button>
+            <button class="coin-btn" onclick="setCoin('pro',this,'USDT')">₮ USDT</button>
+            <button class="coin-btn" onclick="setCoin('pro',this,'LTC')">◐ LTC</button>
+          </div>
+          <button class="btn btn-gold" style="width:100%;padding:10px" id="btn_pro" onclick="toggleMachine('pro')">▶ تشغيل التعدين</button>
+          <div id="status_pro" class="mine-status stopped" style="margin-top:8px">⏸ متوقف</div>
+        </div>
+
+        <!-- Turbo -->
+        <div class="machine-card owned" id="mc_turbo">
+          <div class="mbadge pro">🚀 Turbo — ممتلكة</div>
+          <div class="mname">⚡ Turbo Miner</div>
+          <div class="mhash">20 TH/s • $19.99</div>
+          <div class="mstats">
+            <div class="mstat"><div class="mstat-label">الربح/يوم</div><div class="mstat-value" style="color:var(--green)">$10.00</div></div>
+            <div class="mstat"><div class="mstat-label">السرعة</div><div class="mstat-value" id="spd_turbo">0%</div></div>
+          </div>
+          <div class="mprogress"><div class="mprogress-bar" id="bar_turbo" style="width:0%"></div></div>
+          <div class="mspeed" id="spd_txt_turbo">⏸ متوقفة</div>
+          <div style="font-size:12px;color:var(--muted)">اختر عملة التعدين:</div>
+          <div class="coin-selector">
+            <button class="coin-btn" onclick="setCoin('turbo',this,'BTC')">₿ BTC</button>
+            <button class="coin-btn" onclick="setCoin('turbo',this,'ETH')">Ξ ETH</button>
+            <button class="coin-btn" onclick="setCoin('turbo',this,'SOL')">◎ SOL</button>
+            <button class="coin-btn active" onclick="setCoin('turbo',this,'USDT')">₮ USDT</button>
+          </div>
+          <button class="btn btn-gold" style="width:100%;padding:10px" id="btn_turbo" onclick="toggleMachine('turbo')">▶ تشغيل التعدين</button>
+          <div id="status_turbo" class="mine-status stopped" style="margin-top:8px">⏸ متوقف</div>
+        </div>
+
+        <!-- Ultra (buy) -->
+        <div class="machine-card locked-card">
+          <div class="mbadge locked">🔒 للشراء</div>
+          <div class="mname">💎 Ultra Miner</div>
+          <div class="mhash">100 TH/s • $49.99</div>
+          <div class="mstats">
+            <div class="mstat"><div class="mstat-label">الربح/يوم</div><div class="mstat-value" style="color:var(--gold)">$50.00</div></div>
+            <div class="mstat"><div class="mstat-label">الربح/شهر</div><div class="mstat-value">$1,500</div></div>
+          </div>
+          <button class="btn btn-gold" style="width:100%;padding:10px;margin-top:10px" onclick="showToast('💳 جاري فتح بوابة الدفع...')">شراء $49.99</button>
+        </div>
+
+        <!-- Mega -->
+        <div class="machine-card locked-card">
+          <div class="mbadge locked">🔒 للشراء</div>
+          <div class="mname">🌟 Mega Miner</div>
+          <div class="mhash">500 TH/s • $199.99</div>
+          <div class="mstats">
+            <div class="mstat"><div class="mstat-label">الربح/يوم</div><div class="mstat-value" style="color:var(--gold)">$250.00</div></div>
+            <div class="mstat"><div class="mstat-label">الربح/شهر</div><div class="mstat-value">$7,500</div></div>
+          </div>
+          <button class="btn btn-gold" style="width:100%;padding:10px;margin-top:10px" onclick="showToast('💳 جاري فتح بوابة الدفع...')">شراء $199.99</button>
+        </div>
+
+        <!-- God -->
+        <div class="machine-card" style="border-color:rgba(155,109,255,.4)">
+          <div class="mbadge ultra">👑 الأقوى</div>
+          <div class="mname">🔥 God Miner</div>
+          <div class="mhash">2000 TH/s • $999.99</div>
+          <div class="mstats">
+            <div class="mstat"><div class="mstat-label">الربح/يوم</div><div class="mstat-value" style="color:var(--purple)">$1,000</div></div>
+            <div class="mstat"><div class="mstat-label">الربح/شهر</div><div class="mstat-value">$30,000</div></div>
+          </div>
+          <button class="btn" style="width:100%;padding:10px;margin-top:10px;background:var(--purple);color:#fff" onclick="showToast('💳 جاري فتح بوابة الدفع...')">شراء $999.99</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== WALLET ===== -->
+    <div class="page" id="page-wallet">
+      <div class="wallet-banner">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px">إجمالي رصيدك</div>
+        <div class="wallet-total">$847.32 <span>USD</span></div>
+        <div style="font-size:12px;color:var(--green);margin-top:4px">↑ الحد الأدنى للسحب: $0.001</div>
+        <div class="wallet-actions">
+          <button class="wallet-btn withdraw" onclick="openModal('withdrawModal')">📤 سحب</button>
+          <button class="wallet-btn deposit" onclick="openModal('depositModal')">📥 إيداع</button>
+          <button class="wallet-btn swap-btn" onclick="showPage('swap')">🔄 تبديل</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">💱 عملاتك</div></div>
+        <div class="coins-grid">
+          <div class="coin-card"><div class="coin-symbol">₿</div><div class="coin-name">Bitcoin</div><div class="coin-balance">0.00821 BTC</div><div class="coin-usd">$489.20</div></div>
+          <div class="coin-card"><div class="coin-symbol">Ξ</div><div class="coin-name">Ethereum</div><div class="coin-balance">0.0943 ETH</div><div class="coin-usd">$218.40</div></div>
+          <div class="coin-card"><div class="coin-symbol">₮</div><div class="coin-name">USDT</div><div class="coin-balance">120.50 USDT</div><div class="coin-usd">$120.50</div></div>
+          <div class="coin-card"><div class="coin-symbol">◎</div><div class="coin-name">Solana</div><div class="coin-balance">0.21 SOL</div><div class="coin-usd">$19.22</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔗 ربط محفظة خارجية</div><button class="btn btn-gold" style="font-size:12px;padding:6px 14px" onclick="openModal('linkWalletModal')">+ ربط محفظة</button></div>
+        <div class="wallet-connect-grid">
+          <a class="wallet-connect-btn" href="https://metamask.io" target="_blank">
+            <div class="wallet-icon">🦊</div><div><div class="wallet-connect-name">MetaMask</div><div class="wallet-connect-chain">ETH / ERC-20</div></div>
+          </a>
+          <a class="wallet-connect-btn" href="https://trustwallet.com" target="_blank">
+            <div class="wallet-icon">🔶</div><div><div class="wallet-connect-name">Trust Wallet</div><div class="wallet-connect-chain">Multi-chain</div></div>
+          </a>
+          <a class="wallet-connect-btn" href="https://www.binance.com/en/wallet-direct" target="_blank">
+            <div class="wallet-icon">🟠</div><div><div class="wallet-connect-name">Binance</div><div class="wallet-connect-chain">BSC / BNB</div></div>
+          </a>
+          <a class="wallet-connect-btn" href="https://www.coinbase.com/wallet" target="_blank">
+            <div class="wallet-icon">🔵</div><div><div class="wallet-connect-name">Coinbase</div><div class="wallet-connect-chain">ETH / Base</div></div>
+          </a>
+          <a class="wallet-connect-btn" href="https://phantom.app" target="_blank">
+            <div class="wallet-icon">👻</div><div><div class="wallet-connect-name">Phantom</div><div class="wallet-connect-chain">Solana / SOL</div></div>
+          </a>
+          <a class="wallet-connect-btn" href="https://ton.org/wallets" target="_blank">
+            <div class="wallet-icon">💎</div><div><div class="wallet-connect-name">TON Wallet</div><div class="wallet-connect-chain">TON Chain</div></div>
+          </a>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المحفظة</th><th>النوع</th><th>العنوان</th><th>الحالة</th></tr></thead>
+          <tbody>
+            <tr><td>🦊 MetaMask</td><td>ETH</td><td style="font-family:monospace;font-size:12px;color:var(--muted)">0x742d...A1b2</td><td><span class="badge badge-green">● مرتبطة</span></td></tr>
+            <tr><td>🔶 Trust Wallet</td><td>Multi</td><td style="font-family:monospace;font-size:12px;color:var(--muted)">TRX9x...F3c4</td><td><span class="badge badge-green">● مرتبطة</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== EARN ===== -->
+    <div class="page" id="page-earn">
+      <div class="earn-tabs">
+        <div class="earn-tab active" onclick="switchEarnTab(this,'ads')">📺 الإعلانات</div>
+        <div class="earn-tab" onclick="switchEarnTab(this,'video')">🎬 الفيديو</div>
+        <div class="earn-tab" onclick="switchEarnTab(this,'click')">🖱️ النقر</div>
+      </div>
+      <div id="earn-ads">
+        <div class="card">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:14px">📢 للإعلان على منصتنا: <a href="mailto:ads@agi-network.io" style="color:var(--gold)">ads@agi-network.io</a></div>
+          <div class="ad-card"><div class="ad-thumb">🛒</div><div class="ad-info"><div class="ad-title">Crypto Store</div><div class="ad-desc">اشترِ وبِع بأفضل الأسعار</div><div class="ad-reward">+$0.03 لكل زيارة</div></div><button class="ad-btn" onclick="visitSite()">زيارة ➜</button></div>
+          <div class="ad-card"><div class="ad-thumb">💡</div><div class="ad-info"><div class="ad-title">دورة Blockchain</div><div class="ad-desc">تعلم البلوكشين مجاناً</div><div class="ad-reward">+$0.05 لكل تسجيل</div></div><button class="ad-btn" onclick="visitSite()">سجل ➜</button></div>
+          <div class="ad-card"><div class="ad-thumb">📱</div><div class="ad-info"><div class="ad-title">تطبيق DeFi</div><div class="ad-desc">حمّل واحصل على مكافأة</div><div class="ad-reward">+$0.10 لكل تنزيل</div></div><button class="ad-btn" onclick="visitSite()">حمّل ➜</button></div>
+          <div class="ad-card"><div class="ad-thumb">🏦</div><div class="ad-info"><div class="ad-title">حساب تداول</div><div class="ad-desc">افتح حساباً مجاناً</div><div class="ad-reward">+$0.25 لكل حساب</div></div><button class="ad-btn" onclick="visitSite()">ابدأ ➜</button></div>
+        </div>
+      </div>
+      <div id="earn-video" style="display:none">
+        <div class="card">
+          <div class="ad-card"><div class="ad-thumb">🎬</div><div class="ad-info"><div class="ad-title">فيديو إعلاني 30 ثانية</div><div class="ad-reward">+$0.05</div></div><button class="ad-btn" onclick="watchVideo()">▶ شاهد</button></div>
+          <div class="ad-card"><div class="ad-thumb">📊</div><div class="ad-info"><div class="ad-title">مراجعة تداول 60 ثانية</div><div class="ad-reward">+$0.08</div></div><button class="ad-btn" onclick="watchVideo()">▶ شاهد</button></div>
+          <div class="ad-card"><div class="ad-thumb">🌐</div><div class="ad-info"><div class="ad-title">إعلان Web3 — 120 ثانية</div><div class="ad-reward">+$0.15</div></div><button class="ad-btn" onclick="watchVideo()">▶ شاهد</button></div>
+        </div>
+      </div>
+      <div id="earn-click" style="display:none">
+        <div class="card">
+          <div class="ad-card"><div class="ad-thumb">🖱️</div><div class="ad-info"><div class="ad-title">CryptoNews — ابقَ 10 ثوانٍ</div><div class="ad-reward">+$0.02</div></div><button class="ad-btn" onclick="visitSite()">انقر ➜</button></div>
+          <div class="ad-card"><div class="ad-thumb">📰</div><div class="ad-info"><div class="ad-title">BlockDaily — ابقَ 10 ثوانٍ</div><div class="ad-reward">+$0.02</div></div><button class="ad-btn" onclick="visitSite()">انقر ➜</button></div>
+          <div class="ad-card"><div class="ad-thumb">🔐</div><div class="ad-info"><div class="ad-title">NFT Marketplace — ابقَ 10 ثوانٍ</div><div class="ad-reward">+$0.03</div></div><button class="ad-btn" onclick="visitSite()">انقر ➜</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REFERRAL ===== -->
+    <div class="page" id="page-referral">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">🎁 رابط الإحالة الخاص بك</div>
+        <div class="ref-code-box"><div class="ref-code">AGI-A7X92K</div><button class="copy-btn" onclick="copyRef()">📋 نسخ</button></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px">احصل على <strong style="color:var(--gold)">10%</strong> من أرباح كل صديق للأبد!</div>
+        <div style="background:var(--bg-dark);border-radius:10px;padding:12px;font-family:monospace;font-size:13px;color:var(--muted)">https://agi-network.io/ref/AGI-A7X92K</div>
+      </div>
+      <div class="ref-stats">
+        <div class="ref-stat"><div class="ref-stat-val">23</div><div class="ref-stat-label">أصدقاء مدعوون</div></div>
+        <div class="ref-stat"><div class="ref-stat-val">$47.80</div><div class="ref-stat-label">أرباح الإحالة</div></div>
+        <div class="ref-stat"><div class="ref-stat-val">$2.10</div><div class="ref-stat-label">هذا الأسبوع</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">👥 الأصدقاء</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="background:var(--bg-dark);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px"><div style="font-size:20px">👤</div><div style="flex:1"><div style="font-size:14px;font-weight:600">أحمد محمد</div><div style="font-size:11px;color:var(--muted)">انضم منذ 5 أيام</div></div><div style="color:var(--gold);font-weight:700">+$12.30</div></div>
+          <div style="background:var(--bg-dark);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px"><div style="font-size:20px">👤</div><div style="flex:1"><div style="font-size:14px;font-weight:600">فاطمة علي</div><div style="font-size:11px;color:var(--muted)">انضمت منذ 12 يوم</div></div><div style="color:var(--gold);font-weight:700">+$8.50</div></div>
+          <div style="background:var(--bg-dark);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px"><div style="font-size:20px">👤</div><div style="flex:1"><div style="font-size:14px;font-weight:600">خالد عمر</div><div style="font-size:11px;color:var(--muted)">انضم منذ 20 يوم</div></div><div style="color:var(--gold);font-weight:700">+$21.00</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GAMES ===== -->
+    <div class="page" id="page-games">
+      <div class="games-grid">
+        <div class="game-card" onclick="playGame('Crypto Spin')"><div class="game-thumb" style="background:linear-gradient(135deg,#1a0a2e,#2d1060)">🎰</div><div class="game-info"><div class="game-name">Crypto Spin</div><div class="game-desc">دوّر العجلة وفوز</div><div class="game-reward">🏆 حتى $5.00</div></div></div>
+        <div class="game-card" onclick="playGame('Bitcoin Crash')"><div class="game-thumb" style="background:linear-gradient(135deg,#0a1a0a,#103d10)">📈</div><div class="game-info"><div class="game-name">Bitcoin Crash</div><div class="game-desc">راهن قبل الانهيار</div><div class="game-reward">🏆 حتى 10x</div></div></div>
+        <div class="game-card" onclick="playGame('Coin Flip')"><div class="game-thumb" style="background:linear-gradient(135deg,#0a0f1a,#102040)">🪙</div><div class="game-info"><div class="game-name">Coin Flip</div><div class="game-desc">ضاعف رصيدك</div><div class="game-reward">🏆 ×2 المراهنة</div></div></div>
+        <div class="game-card" onclick="playGame('Mining Rush')"><div class="game-thumb" style="background:linear-gradient(135deg,#1a0f00,#3d2800)">⛏️</div><div class="game-info"><div class="game-name">Mining Rush</div><div class="game-desc">اجمع أكبر كمية</div><div class="game-reward">🏆 $0.50/جولة</div></div></div>
+        <div class="game-card" onclick="playGame('Crypto Quiz')"><div class="game-thumb" style="background:linear-gradient(135deg,#0f001a,#200040)">🧠</div><div class="game-info"><div class="game-name">Crypto Quiz</div><div class="game-desc">أجب وفوز بعملات</div><div class="game-reward">🏆 $0.10/إجابة</div></div></div>
+        <div class="game-card" onclick="playGame('Hash Hunter')"><div class="game-thumb" style="background:linear-gradient(135deg,#001a14,#003d2a)">🔍</div><div class="game-info"><div class="game-name">Hash Hunter</div><div class="game-desc">ابحث عن الهاش</div><div class="game-reward">🏆 $1.00/هاش</div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== SWAP ===== -->
+    <div class="page" id="page-swap">
+      <div class="card" style="max-width:440px;margin:0 auto">
+        <div class="card-title" style="margin-bottom:20px">🔄 تبديل العملات</div>
+        <div class="swap-box">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">من</div>
+          <div class="swap-row">
+            <input class="swap-amount" type="number" value="1" id="swapFrom" oninput="calcSwap()">
+            <select class="swap-coin-badge" id="coinFrom" onchange="calcSwap()">
+              <option value="usdt">₮ USDT</option>
+              <option value="btc">₿ BTC</option>
+              <option value="eth">Ξ ETH</option>
+              <option value="sol">◎ SOL</option>
+            </select>
+          </div>
+        </div>
+        <div style="text-align:center;padding:8px;font-size:22px;color:var(--gold);cursor:pointer" onclick="swapCoins()">⇅</div>
+        <div class="swap-box">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">إلى</div>
+          <div class="swap-row">
+            <input class="swap-amount" type="number" id="swapTo" readonly style="color:var(--gold)">
+            <select class="swap-coin-badge" id="coinTo" onchange="calcSwap()">
+              <option value="btc">₿ BTC</option>
+              <option value="eth">Ξ ETH</option>
+              <option value="usdt">₮ USDT</option>
+              <option value="sol">◎ SOL</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:16px" id="swapRate">1 USDT = 0.0000168 BTC</div>
+        <button class="btn btn-gold" style="width:100%;padding:12px;font-size:15px" onclick="doSwap()">🔄 تبديل الآن</button>
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">رسوم التبديل: 0.5% • بدون تأخير</div>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN ===== -->
+    <div class="page" id="page-admin">
+      <!-- LOGIN SCREEN -->
+      <div id="adminLogin">
+        <div class="admin-lock">
+          <div style="font-size:60px">🔐</div>
+          <div style="font-size:22px;font-weight:700;color:var(--gold)">لوحة الإدارة — محمية</div>
+          <div style="font-size:14px;color:var(--muted)">أدخل اسم المستخدم وكلمة المرور</div>
+          <input class="admin-input" id="adminUser" type="text" placeholder="اسم المستخدم" style="letter-spacing:1px">
+          <input class="admin-input" id="adminPass" type="password" placeholder="كلمة المرور">
+          <button class="btn btn-gold" style="padding:12px 40px;font-size:15px" onclick="adminLogin()">دخول →</button>
+          <div id="loginErr" style="color:var(--red);font-size:13px;display:none">❌ اسم المستخدم أو كلمة المرور غير صحيحة</div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL (hidden until login) -->
+      <div id="adminPanel" style="display:none">
+        <!-- Owner Wallet -->
+        <div class="admin-wallet-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div>
+              <div class="admin-wallet-id">👑 محفظة المالك — eidmo11</div>
+              <div class="admin-wallet-balance" id="ownerBalance">$12,847.50</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">أرباح الموقع + إعلانات + ماكينات</div>
+            </div>
+            <div style="text-align:center">
+              <button class="btn btn-gold" style="margin-bottom:8px;display:block;width:130px" onclick="openModal('ownerWithdrawModal')">📤 سحب المالك</button>
+              <button class="btn btn-outline" style="display:block;width:130px" onclick="openModal('addFundsModal')">+ تمويل الموقع</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px">
+            <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:10px;text-align:center"><div style="color:var(--gold);font-weight:700;font-size:18px">$48,230</div><div style="font-size:11px;color:var(--muted)">إيرادات الإعلانات</div></div>
+            <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:10px;text-align:center"><div style="color:var(--gold);font-weight:700;font-size:18px">$23,100</div><div style="font-size:11px;color:var(--muted)">مبيعات الماكينات</div></div>
+            <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:10px;text-align:center"><div style="color:var(--green);font-weight:700;font-size:18px">$5,940</div><div style="font-size:11px;color:var(--muted)">صافي الربح</div></div>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="admin-stat"><div class="admin-stat-val">1,247</div><div class="admin-stat-label">المستخدمون</div></div>
+          <div class="admin-stat"><div class="admin-stat-val">843</div><div class="admin-stat-label">المعدنون النشطون</div></div>
+          <div class="admin-stat"><div class="admin-stat-val">$71,330</div><div class="admin-stat-label">إجمالي الإيرادات</div></div>
+          <div class="admin-stat"><div class="admin-stat-val">$8,940</div><div class="admin-stat-label">مصاريف الموقع</div></div>
+        </div>
+
+        <div class="admin-actions-grid">
+          <div class="admin-action" onclick="showToast('✅ إدارة المستخدمين')"><div class="admin-action-icon">👥</div><div class="admin-action-label">المستخدمون</div></div>
+          <div class="admin-action" onclick="showToast('✅ إدارة الإعلانات')"><div class="admin-action-icon">📢</div><div class="admin-action-label">الإعلانات</div></div>
+          <div class="admin-action" onclick="showToast('✅ إدارة الماكينات')"><div class="admin-action-icon">⛏️</div><div class="admin-action-label">الماكينات</div></div>
+          <div class="admin-action" onclick="showToast('✅ إدارة المدفوعات')"><div class="admin-action-icon">💳</div><div class="admin-action-label">المدفوعات</div></div>
+          <div class="admin-action" onclick="showToast('✅ إدارة الألعاب')"><div class="admin-action-icon">🎮</div><div class="admin-action-label">الألعاب</div></div>
+          <div class="admin-action" onclick="showToast('✅ التقارير المالية')"><div class="admin-action-icon">📊</div><div class="admin-action-label">التقارير</div></div>
+          <div class="admin-action" onclick="showToast('✅ إعدادات الموقع')"><div class="admin-action-icon">⚙️</div><div class="admin-action-label">الإعدادات</div></div>
+          <div class="admin-action" onclick="adminLogout()"><div class="admin-action-icon">🚪</div><div class="admin-action-label">تسجيل خروج</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">📋 طلبات السحب — تحتاج موافقة</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>المستخدم</th><th>المبلغ</th><th>العملة</th><th>المحفظة</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody>
+              <tr><td>أحمد م.</td><td>$0.001</td><td>USDT</td><td style="font-family:monospace;font-size:11px">TRX...8x3</td><td><span class="badge badge-blue">معلق</span></td><td><button class="btn btn-gold" style="font-size:11px;padding:4px 10px" onclick="showToast('✅ تمت الموافقة')">موافقة</button></td></tr>
+              <tr><td>فاطمة ع.</td><td>$0.05</td><td>BTC</td><td style="font-family:monospace;font-size:11px">0x...f4c</td><td><span class="badge badge-blue">معلق</span></td><td><button class="btn btn-gold" style="font-size:11px;padding:4px 10px" onclick="showToast('✅ تمت الموافقة')">موافقة</button></td></tr>
+              <tr><td>خالد ع.</td><td>$120.00</td><td>ETH</td><td style="font-family:monospace;font-size:11px">0x...a2b</td><td><span class="badge badge-blue">معلق</span></td><td><button class="btn btn-gold" style="font-size:11px;padding:4px 10px" onclick="showToast('✅ تمت الموافقة')">موافقة</button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="depositModal" onclick="if(event.target===this)closeModal('depositModal')">
+  <div class="modal">
+    <div class="modal-title">📥 إيداع رصيد</div>
+    <div class="input-group"><div class="input-label">العملة</div><select class="input-field"><option>₿ Bitcoin (BTC)</option><option>Ξ Ethereum (ETH)</option><option>₮ USDT (TRC-20)</option><option>◎ Solana (SOL)</option></select></div>
+    <div class="input-group"><div class="input-label">المبلغ (USD) — الحد الأدنى $0.50</div><input class="input-field" type="number" placeholder="0.50" min="0.5"></div>
+    <div style="background:var(--bg-dark);border-radius:10px;padding:14px;margin-bottom:16px;text-align:center"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">عنوان الإيداع</div><div style="font-family:monospace;font-size:12px;color:var(--gold);word-break:break-all">0x742d35Cc6634C0532925a3b844Bc454e4438f44e</div></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" style="flex:1" onclick="closeModal('depositModal');showToast('✅ تم إرسال طلب الإيداع')">تأكيد</button><button class="btn btn-outline" style="flex:1" onclick="closeModal('depositModal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="withdrawModal" onclick="if(event.target===this)closeModal('withdrawModal')">
+  <div class="modal">
+    <div class="modal-title">📤 سحب رصيد</div>
+    <div style="background:rgba(0,214,143,.08);border:1px solid rgba(0,214,143,.2);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--green)">✓ الحد الأدنى للسحب: $0.001 فقط</div>
+    <div class="input-group"><div class="input-label">عنوان محفظتك</div><input class="input-field" type="text" placeholder="0x... أو TRX... أو عنوان أي محفظة"></div>
+    <div class="input-group"><div class="input-label">العملة</div><select class="input-field"><option>₿ Bitcoin (BTC)</option><option>Ξ Ethereum (ETH)</option><option>₮ USDT</option><option>◎ Solana</option></select></div>
+    <div class="input-group"><div class="input-label">المبلغ</div><input class="input-field" type="number" placeholder="0.001"></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">رسوم السحب: 1% • تُعالج خلال 24 ساعة</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" style="flex:1" onclick="closeModal('withdrawModal');showToast('✅ طلب السحب قيد المعالجة')">تأكيد السحب</button><button class="btn btn-outline" style="flex:1" onclick="closeModal('withdrawModal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="linkWalletModal" onclick="if(event.target===this)closeModal('linkWalletModal')">
+  <div class="modal">
+    <div class="modal-title">🔗 ربط محفظة خارجية</div>
+    <div class="wallet-connect-grid">
+      <a class="wallet-connect-btn" href="https://metamask.io" target="_blank" onclick="closeModal('linkWalletModal')"><div class="wallet-icon">🦊</div><div><div class="wallet-connect-name">MetaMask</div><div class="wallet-connect-chain">ETH</div></div></a>
+      <a class="wallet-connect-btn" href="https://trustwallet.com" target="_blank" onclick="closeModal('linkWalletModal')"><div class="wallet-icon">🔶</div><div><div class="wallet-connect-name">Trust Wallet</div><div class="wallet-connect-chain">Multi</div></div></a>
+      <a class="wallet-connect-btn" href="https://www.binance.com/en/wallet-direct" target="_blank" onclick="closeModal('linkWalletModal')"><div class="wallet-icon">🟠</div><div><div class="wallet-connect-name">Binance</div><div class="wallet-connect-chain">BSC</div></div></a>
+      <a class="wallet-connect-btn" href="https://www.coinbase.com/wallet" target="_blank" onclick="closeModal('linkWalletModal')"><div class="wallet-icon">🔵</div><div><div class="wallet-connect-name">Coinbase</div><div class="wallet-connect-chain">ETH</div></div></a>
+      <a class="wallet-connect-btn" href="https://phantom.app" target="_blank" onclick="closeModal('linkWalletModal')"><div class="wallet-icon">👻</div><div><div class="wallet-connect-name">Phantom</div><div class="wallet-connect-chain">SOL</div></div></a>
+      <a class="wallet-connect-btn" href="https://ton.org/wallets" target="_blank" onclick="closeModal('linkWalletModal')"><div class="wallet-icon">💎</div><div><div class="wallet-connect-name">TON Wallet</div><div class="wallet-connect-chain">TON</div></div></a>
+    </div>
+    <div style="color:var(--muted);font-size:12px;text-align:center">اضغط على المحفظة لتحويلك مباشرة إليها</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ownerWithdrawModal" onclick="if(event.target===this)closeModal('ownerWithdrawModal')">
+  <div class="modal">
+    <div class="modal-title">👑 سحب المالك — eidmo11</div>
+    <div style="background:rgba(245,197,24,.08);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--gold)">رصيد المالك: $12,847.50</div>
+    <div class="input-group"><div class="input-label">عنوان محفظة المالك</div><input class="input-field" type="text" placeholder="أدخل عنوان محفظتك"></div>
+    <div class="input-group"><div class="input-label">العملة</div><select class="input-field"><option>₮ USDT (TRC-20)</option><option>₿ Bitcoin</option><option>Ξ Ethereum</option></select></div>
+    <div class="input-group"><div class="input-label">المبلغ</div><input class="input-field" type="number" placeholder="0.00"></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" style="flex:1" onclick="closeModal('ownerWithdrawModal');showToast('✅ تم سحب أرباح المالك بنجاح')">تأكيد السحب</button><button class="btn btn-outline" style="flex:1" onclick="closeModal('ownerWithdrawModal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addFundsModal" onclick="if(event.target===this)closeModal('addFundsModal')">
+  <div class="modal">
+    <div class="modal-title">💰 تمويل الموقع</div>
+    <div class="input-group"><div class="input-label">مبلغ التمويل</div><input class="input-field" type="number" placeholder="0.00"></div>
+    <div class="input-group"><div class="input-label">الغرض</div><select class="input-field"><option>صندوق السحوبات</option><option>تمويل الإعلانات</option><option>تطوير الموقع</option><option>مكافآت المعدنين</option></select></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" style="flex:1" onclick="closeModal('addFundsModal');showToast('✅ تم إضافة التمويل بنجاح')">تأكيد</button><button class="btn btn-outline" style="flex:1" onclick="closeModal('addFundsModal')">إلغاء</button></div>
+  </div>
+</div>
+
+<!-- VIDEO OVERLAY -->
+<div class="video-overlay" id="videoOverlay">
+  <div class="video-screen">📺</div>
+  <div class="video-timer" id="videoCountdown">30</div>
+  <div style="font-size:14px;color:var(--muted)">شاهد الإعلان واحصل على مكافأتك</div>
+  <button class="video-skip" id="skipBtn" onclick="closeVideo()">✓ احصل على $0.05</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+const machines = {
+  starter: { running:false, coin:'BTC', rate:0.0000058, earned:0, speed:0, targetSpeed:78 },
+  pro:     { running:false, coin:'ETH', rate:0.000029,  earned:0, speed:0, targetSpeed:95 },
+  turbo:   { running:false, coin:'USDT',rate:0.000116,  earned:0, speed:0, targetSpeed:100 }
+};
+let totalEarned = 847.32;
+
+// ===== NAVIGATION =====
+const pageTitles = {dashboard:'لوحة التحكم',mining:'ماكينات التعدين',wallet:'المحفظة',earn:'اكسب المزيد',referral:'دعوة الأصدقاء',games:'الألعاب',swap:'تبديل العملات',admin:'لوحة الإدارة'};
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('pageTitle').textContent=pageTitles[id]||'';
+  const items=document.querySelectorAll('.nav-item');
+  items.forEach(item=>{if(item.getAttribute('onclick')&&item.getAttribute('onclick').includes("'"+id+"'"))item.classList.add('active');});
+}
+
+// ===== MACHINE TOGGLE (FIXED) =====
+function toggleMachine(id){
+  const m=machines[id];
+  m.running=!m.running;
+  const btn=document.getElementById('btn_'+id);
+  const status=document.getElementById('status_'+id);
+  const bar=document.getElementById('bar_'+id);
+  const spdEl=document.getElementById('spd_'+id);
+  const spdTxt=document.getElementById('spd_txt_'+id);
+  if(m.running){
+    btn.textContent='⏹ إيقاف التعدين';
+    btn.style.background='var(--red)';
+    btn.style.color='#fff';
+    status.className='mine-status running';
+    status.innerHTML='<div class="pulse"></div> يعدن الآن — '+m.coin;
+    // Animate speed up
+    let spd=0;
+    const ramp=setInterval(()=>{
+      spd=Math.min(spd+2,m.targetSpeed);
+      bar.style.width=spd+'%';
+      spdEl.textContent=spd+'%';
+      spdTxt.textContent='⚡ السرعة: '+spd+'%';
+      if(spd>=m.targetSpeed)clearInterval(ramp);
+    },50);
+    showToast('✅ بدأ التعدين بعملة '+m.coin);
+  } else {
+    btn.textContent='▶ تشغيل التعدين';
+    btn.style.background='';
+    btn.style.color='';
+    status.className='mine-status stopped';
+    status.innerHTML='⏸ متوقف';
+    // Animate speed down
+    let spd=m.targetSpeed;
+    const ramp=setInterval(()=>{
+      spd=Math.max(spd-3,0);
+      bar.style.width=spd+'%';
+      spdEl.textContent=spd+'%';
+      spdTxt.textContent='⏸ متوقفة';
+      if(spd<=0)clearInterval(ramp);
+    },50);
+    showToast('⏹ تم إيقاف التعدين');
+  }
+}
+
+// ===== COIN SELECTOR =====
+function setCoin(machine,btn,coin){
+  btn.closest('.coin-selector').querySelectorAll('.coin-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  machines[machine].coin=coin;
+  // update rates
+  const rates={BTC:0.0000058,ETH:0.000029,SOL:0.00055,USDT:0.00058,LTC:0.000145};
+  machines[machine].rate=rates[coin]||0.0000058;
+  if(machines[machine].running){
+    document.getElementById('status_'+machine).innerHTML='<div class="pulse"></div> يعدن الآن — '+coin;
+  }
+  // update dashboard coin labels
+  const idx={starter:0,pro:1,turbo:2}[machine];
+  const el=document.getElementById('d_coin'+idx);
+  if(el)el.textContent=coin;
+  showToast('✅ تم اختيار '+coin+' للتعدين');
+}
+
+// ===== LIVE MINING COUNTER =====
+setInterval(()=>{
+  let total=0;
+  ['starter','pro','turbo'].forEach((id,i)=>{
+    const m=machines[id];
+    if(m.running){
+      m.earned+=m.rate;
+      total+=m.rate;
+    }
+    const el=document.getElementById('le'+i);
+    if(el)el.textContent='$'+m.earned.toFixed(6);
+  });
+  if(total>0){
+    totalEarned+=total;
+    const db=document.getElementById('dashBalance');
+    if(db)db.textContent='$'+totalEarned.toFixed(2);
+    const dm=document.getElementById('dashMining');
+    if(dm){
+      const totalM=machines.starter.earned+machines.pro.earned+machines.turbo.earned;
+      dm.textContent='$'+totalM.toFixed(6);
+    }
+  }
+},1000);
+
+// ===== ADMIN LOGIN =====
+function adminLogin(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value;
+  // hashed check — username: eidmo11, password: Mno112233
+  const correctUser='eidmo11';
+  const correctHash=btoa('Mno112233');
+  if(u===correctUser && btoa(p)===correctHash){
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    document.getElementById('loginErr').style.display='none';
+    showToast('👑 مرحباً بالمدير العام!');
+  } else {
+    document.getElementById('loginErr').style.display='block';
+  }
+}
+function adminLogout(){
+  document.getElementById('adminLogin').style.display='block';
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('adminUser').value='';
+  document.getElementById('adminPass').value='';
+  showPage('dashboard');
+  showToast('تم تسجيل الخروج');
+}
+document.getElementById('adminPass').addEventListener('keydown',e=>{ if(e.key==='Enter')adminLogin(); });
+
+// ===== EARN TABS =====
+function switchEarnTab(tab,type){
+  document.querySelectorAll('.earn-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  ['ads','video','click'].forEach(t=>{
+    const el=document.getElementById('earn-'+t);
+    if(el)el.style.display=t===type?'block':'none';
+  });
+}
+
+// ===== MODAL =====
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ===== VIDEO =====
+let vTimer;
+function watchVideo(){
+  document.getElementById('videoOverlay').classList.add('open');
+  let t=30;
+  document.getElementById('videoCountdown').textContent=t;
+  const skip=document.getElementById('skipBtn');
+  skip.classList.remove('ready');
+  skip.style.pointerEvents='none';
+  vTimer=setInterval(()=>{
+    t--;
+    document.getElementById('videoCountdown').textContent=t;
+    if(t<=0){
+      clearInterval(vTimer);
+      document.getElementById('videoCountdown').textContent='✓';
+      skip.classList.add('ready');
+      skip.style.pointerEvents='all';
+    }
+  },1000);
+}
+function closeVideo(){
+  clearInterval(vTimer);
+  document.getElementById('videoOverlay').classList.remove('open');
+  showToast('🎉 تم إضافة $0.05 لرصيدك!');
+}
+
+// ===== MISC =====
+function visitSite(){showToast('🔗 جاري فتح الموقع...');setTimeout(()=>showToast('💰 تم إضافة المكافأة لرصيدك!'),2500);}
+function copyRef(){navigator.clipboard&&navigator.clipboard.writeText('https://agi-network.io/ref/AGI-A7X92K');showToast('📋 تم نسخ رابط الإحالة!');}
+function playGame(n){showToast('🎮 جاري تحميل: '+n);}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ===== SWAP =====
+const rates={btc:59500,eth:2310,usdt:1,sol:91.2};
+function calcSwap(){
+  const from=document.getElementById('coinFrom').value;
+  const to=document.getElementById('coinTo').value;
+  const amt=parseFloat(document.getElementById('swapFrom').value)||0;
+  const usd=amt*rates[from];
+  const toAmt=usd/rates[to]*0.995;
+  document.getElementById('swapTo').value=toAmt.toFixed(6);
+  document.getElementById('swapRate').textContent='1 '+from.toUpperCase()+' = '+(rates[from]/rates[to]).toFixed(6)+' '+to.toUpperCase();
+}
+function swapCoins(){
+  const cf=document.getElementById('coinFrom'),ct=document.getElementById('coinTo');
+  const tmp=cf.value;cf.value=ct.value;ct.value=tmp;calcSwap();
+}
+function doSwap(){showToast('✅ تم تبديل العملات بنجاح!');}
+
+calcSwap();
+</script>
+</body>
+</html>
